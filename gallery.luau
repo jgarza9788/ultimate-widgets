@@ -1,7 +1,12 @@
 --!nonstrict
--- Lists every widget and adds it to the desktop, since the editor's own menu gets long.
+-- Lists every widget and adds it to the desktop or the lock screen, since the editor's own menu gets long.
 local K = "jgarza/ultimate-widgets"
 local catalog = require("./lib/catalog.luau")
+-- Both places store their widgets the same way, each in its own config section.
+local DESKTOP = { name = "Desktop", to = "desktop", glyph = "device-desktop", section = "desktop_widgets", edit = "desktop-widgets-edit" }
+local LOCK =
+    { name = "Lock screen", to = "lock screen", glyph = "lock", section = "lockscreen_widgets", edit = "lockscreen-widgets-edit" }
+local target = DESKTOP
 local cat, query, placed, order, busy, render = "all", "", {}, {}, false, nil
 
 local function msg(...)
@@ -9,10 +14,10 @@ local function msg(...)
 end
 local function refresh()
     placed, order = {}, {}
-    for _, id in ipairs(noctalia.getSetting("desktop_widgets.widget_order") or {}) do
+    for _, id in ipairs(noctalia.getSetting(target.section .. ".widget_order") or {}) do
         table.insert(order, id)
     end
-    for id, w in pairs(noctalia.getSetting("desktop_widgets.widget") or {}) do
+    for id, w in pairs(noctalia.getSetting(target.section .. ".widget") or {}) do
         local kind = type(w) == "table"
             and type(w.type) == "string"
             and w.type:sub(1, #K + 1) == K .. ":"
@@ -69,6 +74,8 @@ local function add(w, size)
     end
     busy = true
     refresh()
+    -- The gallery can switch places while the commands below still run.
+    local dest, order = target, order
     local out
     for _, o in ipairs(noctalia.outputs()) do
         if o.name == noctalia.focusedOutputName() then
@@ -81,7 +88,7 @@ local function add(w, size)
     end
     -- Use the spot that is farthest from every widget already there.
     local taken, cx, cy, far = {}, out.width / 2, out.height / 2, -1
-    for _, o in pairs(noctalia.getSetting("desktop_widgets.widget") or {}) do
+    for _, o in pairs(noctalia.getSetting(dest.section .. ".widget") or {}) do
         if type(o) == "table" and o.output == out.name and tonumber(o.cx) and tonumber(o.cy) then
             table.insert(taken, o)
         end
@@ -126,19 +133,33 @@ local function add(w, size)
         noctalia.notifyError("Could not add " .. w.name, r.stderr ~= "" and r.stderr or r.stdout)
         render()
     end
-    noctalia.runAsync(msg("config-set", "desktop_widgets.widget." .. id, value), function(r)
+    local function done()
+        busy = false
+        if dest == target then
+            placed[w.id] = (placed[w.id] or 0) + 1
+        end
+        render()
+    end
+    noctalia.runAsync(msg("config-set", dest.section .. ".widget." .. id, value), function(r)
         if r.exitCode ~= 0 then
             return fail(r)
         end
         noctalia.runAsync(
-            msg("config-set", "desktop_widgets.widget_order", "[" .. table.concat(ids, ", ") .. "]"),
+            msg("config-set", dest.section .. ".widget_order", "[" .. table.concat(ids, ", ") .. "]"),
             function(r2)
                 if r2.exitCode ~= 0 then
                     return fail(r2)
                 end
-                busy = false
-                placed[w.id] = (placed[w.id] or 0) + 1
-                render()
+                -- Lock screen widgets are off until someone turns them on.
+                if dest ~= LOCK or noctalia.getSetting("lockscreen_widgets.enabled") == true then
+                    return done()
+                end
+                noctalia.runAsync(msg("config-set", "lockscreen_widgets.enabled", "true"), function(r3)
+                    if r3.exitCode ~= 0 then
+                        return fail(r3)
+                    end
+                    done()
+                end)
             end
         )
     end)
@@ -199,7 +220,7 @@ function render()
             for n, z in ipairs(w.sizes or {}) do
                 sizes[n] = ui.row({
                     key = z,
-                    tooltip = "Add " .. SIZES[z][4],
+                    tooltip = "Add to " .. target.to .. ". " .. SIZES[z][4],
                     fill = "primary/0.18",
                     radius = 8,
                     height = 24,
@@ -264,7 +285,7 @@ function render()
                             variant = placed[w.id] and "secondary" or "primary",
                             width = 32,
                             height = 32,
-                            tooltip = placed[w.id] and "Add another" or "Add to desktop",
+                            tooltip = (placed[w.id] and "Add another to " or "Add to ") .. target.to,
                             onClick = function()
                                 add(w)
                             end,
@@ -278,21 +299,38 @@ function render()
     if #rows == 0 then
         table.insert(rows, ui.label({ key = "none", text = "No widget matches.", color = "on_surface_variant" }))
     end
+    local places = {}
+    for i, t in ipairs({ DESKTOP, LOCK }) do
+        places[i] = ui.button({
+            key = t.section,
+            glyph = t.glyph,
+            text = t.name,
+            variant = t == target and "primary" or "ghost",
+            controlSize = "sm",
+            tooltip = "Add widgets to the " .. t.to,
+            onClick = function()
+                target = t
+                refresh()
+                render()
+            end,
+        })
+    end
     panel.render(ui.column({ gap = 12, padding = 4 }, {
         ui.row({ key = "head", gap = 10, align = "center" }, {
             ui.glyph({ name = "layout-dashboard", size = 22, color = "primary" }),
             ui.label({ text = "Widget Gallery", fontSize = 18, fontWeight = "bold" }),
             ui.label({ text = #catalog.widgets .. " widgets", fontSize = 12, color = "on_surface_variant" }),
             ui.spacer({ flexGrow = 1 }),
+            ui.row({ key = "places", gap = 4, align = "center" }, places),
             ui.button({
                 glyph = "pencil",
-                text = "Arrange",
+                text = "Arrange " .. target.to,
                 variant = "secondary",
                 controlSize = "sm",
-                tooltip = "Move, resize, set up or delete widgets",
+                tooltip = "Move, resize, set up or delete " .. target.to .. " widgets",
                 onClick = function()
                     panel.close()
-                    noctalia.runAsync(msg("desktop-widgets-edit"))
+                    noctalia.runAsync(msg(target.edit))
                 end,
             }),
             ui.button({
@@ -324,6 +362,7 @@ function render()
 end
 
 function onOpen(context)
+    target = DESKTOP
     refresh()
     query = ""
     if context and context ~= "" then

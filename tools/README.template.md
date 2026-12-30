@@ -34,8 +34,11 @@ For a button in the bar, add the **Ultimate Widgets** widget (`jgarza/ultimate-w
 in Settings. Left-click opens the gallery and right-click arranges your widgets.
 
 In the gallery, click a size (**S**, **M**, **L**, **XL** or **Free**) or **+** to put a widget on the focused screen.
-Click **Arrange** to move, set up or delete widgets in Noctalia's own editor (`noctalia msg desktop-widgets-edit`),
-which also sets each card's background, opacity and radius.
+Pick **Desktop** or **Lock screen** at the top first to choose where it goes. Click **Arrange desktop** or
+**Arrange lock screen** to move, set up or delete the widgets of that place in Noctalia's own editor (`noctalia msg desktop-widgets-edit` or
+`noctalia msg lockscreen-widgets-edit`), which also sets each card's background, opacity and radius.
+
+Anyone at your locked screen can see its widgets, so keep private ones such as Mail, Notes and Clipboard off it.
 
 Desktop widgets cannot take keyboard input, so anything you type goes through a small prompt panel. Widgets open it by
 themselves. This command only shows it empty:
