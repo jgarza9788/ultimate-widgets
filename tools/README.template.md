@@ -47,10 +47,16 @@ themselves. This command only shows it empty:
 noctalia msg panel-toggle jgarza/ultimate-widgets:prompt
 ```
 
-### Manual install
+### Install
 
-To install it from GitHub instead of the plugin store, clone it into a folder for local plugins, add that folder as a
-source, and enable the plugin:
+Add my plugin source once, then enable the plugin. Noctalia keeps it up to date.
+
+```sh
+noctalia msg plugins source add jgarza git https://github.com/jgarza9788/noctalia-plugins
+noctalia msg plugins enable jgarza/ultimate-widgets
+```
+
+To work on the code instead, clone it into a folder for local plugins and add that folder as a source:
 
 ```sh
 git clone https://github.com/jgarza9788/ultimate-widgets ~/.local/share/noctalia-plugins/ultimate-widgets
