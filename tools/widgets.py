@@ -1,6 +1,6 @@
 """The list of widgets and their settings. tools/build.py turns this into the manifest."""
 META = {
-    "id": "jgarza/ultimate-widgets", "name": "Ultimate Widgets", "version": "1.4.0", "plugin_api": 55,
+    "id": "jgarza/ultimate-widgets", "name": "Ultimate Widgets", "version": "1.4.1", "plugin_api": 55,
     "author": "jgarza", "license": "MIT", "icon": "layout-dashboard",
     "description": "A big set of desktop widgets in one style, with a searchable gallery to add them.",
     "dependencies": [], "tags": ["desktop", "bar", "panel", "clock", "system", "productivity", "media", "fun"],

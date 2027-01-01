@@ -3,8 +3,50 @@ local K = require("./lib/kit.luau").sized()
 local D = require("./lib/desk.luau")
 
 local BADGE, PAD, GAP = 22, 5, 5
-local MAP = K.iw - BADGE - PAD * 2 - 6 -- width of the map next to the workspace number
-local LOW, HIGH = 32, K.size == "xlarge" and 120 or 84 -- height of one map
+local LOW = 32 -- lowest and highest map of one workspace
+local HIGH, MAP = 84, 0 -- MAP: width of the map next to the workspace number
+local preset = K.fixed
+
+-- The host centers a widget in a box that was resized by hand and does not tell the script its
+-- size. Look it up, so the map can fill the box from the top. Copies with the same size setting
+-- cannot be told apart; when their boxes differ, the host's centering stays.
+local function findBox()
+    local found
+    for _, section in ipairs({ "desktop_widgets", "lockscreen_widgets" }) do
+        for _, o in pairs(noctalia.getSetting(section .. ".widget") or {}) do
+            if type(o) == "table" and o.type == K.ID .. ":window-map" and o.enabled ~= false then
+                local set = type(o.settings) == "table" and o.settings or {}
+                if (set.size or "large") == K.size then
+                    local pad = set.background == false and 0 or tonumber(set.background_padding) or 10
+                    local w, h = tonumber(o.box_width) or 0, tonumber(o.box_height) or 0
+                    -- K.fixed counts the usual 10 px of padding.
+                    local box = { w - pad * 2 + 20, h - pad * 2 + 20 }
+                    if w <= 0 or h <= 0 then
+                        box = { 0, 0 }
+                    end
+                    if found and (found[1] ~= box[1] or found[2] ~= box[2]) then
+                        return nil
+                    end
+                    found = box
+                end
+            end
+        end
+    end
+    -- In a very small box the content is scaled down instead.
+    return found and found[1] >= 200 and found[2] >= 110 and found or nil
+end
+
+-- Returns true when the size changed.
+local function measure()
+    local old = K.fixed
+    K.fixed = findBox() or preset
+    K.iw = K.fixed and K.fixed[1] - 28 or 308
+    K.ih = K.fixed and K.fixed[2] - 28 or nil
+    K.W, K.short = K.iw, K.fixed ~= nil and K.fixed[2] < 200
+    MAP = K.iw - BADGE - PAD * 2 - 6
+    HIGH = K.iw > 500 and 120 or 84
+    return (old and old[1]) ~= (K.fixed and K.fixed[1]) or (old and old[2]) ~= (K.fixed and K.fixed[2])
+end
 
 local function windowBox(r)
     local x, focused = r.win, r.win.focused and r.current -- each workspace remembers a focused window
@@ -217,7 +259,14 @@ local function drawRow(row, height)
     })
 end
 
+-- After an edit the widget starts just before its new box is saved, and the host keeps scaling by the
+-- largest content it has seen. So nothing is drawn until the size is known.
+local ready = false
+
 local function render()
+    if not ready then
+        return
+    end
     local rows, groups, total = collect()
     if #rows == 0 then
         return K.show("map-2", "Window Map", { K.empty("map-2", "Works on Umbriel, niri and Hyprland.") })
@@ -227,10 +276,6 @@ local function render()
         local names = #groups > 1 and #groups * (14 + GAP) or 0
         local room = K.ih - 24 - GAP - names
         local fit = K.fit(room, LOW + PAD * 2, GAP)
-        if #rows > fit then
-            room -= 14 + GAP
-            fit = K.fit(room, LOW + PAD * 2, GAP)
-        end
         shown = visible(rows, fit)
         rest = #rows - #shown
         height = math.clamp(math.floor((room + GAP) / #shown) - GAP - PAD * 2, LOW, HIGH)
@@ -243,14 +288,26 @@ local function render()
         end
         table.insert(out, drawRow(r, height))
     end
+    local right = { K.badge(total .. " open") }
     if rest > 0 then
-        table.insert(out, K.note("+" .. rest .. " more", 10, { key = "rest" }))
+        table.insert(right, 1, K.note("+" .. rest .. " more", 10))
     end
-    K.show("map-2", "Window Map", out, { gap = GAP, right = { K.badge(total .. " open") } })
+    K.show("map-2", "Window Map", out, { gap = GAP, right = right })
 end
 
-render()
 D.watch(render)
+local runs, sizing = 0, nil
+sizing = K.every(0.5, function()
+    runs += 1
+    local changed = measure()
+    if runs == 2 then
+        ready = true
+        sizing.set(2)
+        render()
+    elseif changed then
+        render()
+    end
+end)
 -- Monitors can change, and Hyprland sends no event when a window is moved or resized.
 K.every(D.name == "hyprland" and 3 or 60, function()
     D.loadOutputs(render)
