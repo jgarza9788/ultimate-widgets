@@ -1,6 +1,6 @@
 # Ultimate Widgets
 
-106 desktop widgets for Noctalia in one matching style. They use your palette, light or dark mode and corner
+107 desktop widgets for Noctalia in one matching style. They use your palette, light or dark mode and corner
 radius, so they change with your theme. A gallery panel lets you search them and add one with a click.
 
 ![A desktop with clock, weather, music, a calendar and more](screenshots/desktop.webp)
@@ -10,7 +10,7 @@ radius, so they change with your theme. A gallery panel lets you search them and
 | Field | Value |
 | --- | --- |
 | ID | `jgarza/ultimate-widgets` |
-| Entries | Bar widget: `gallery-button`; panels: `gallery`, `prompt`; desktop widgets: `clock`, `analog-clock`, `world-clock`, `calendar`, `agenda`, `countdown`, `timer`, `stopwatch`, `alarm`, `pomodoro`, `progress`, `weather`, `sun`, `moon`, `air-quality`, `news`, `stocks`, `crypto`, `sports`, `packages`, `transit`, `commute`, `system`, `cpu`, `memory`, `gpu`, `temperatures`, `fans`, `disk`, `network-speed`, `battery`, `uptime`, `processes`, `updates`, `quick-settings`, `volume`, `audio-devices`, `privacy`, `brightness`, `night-light`, `wifi`, `bluetooth`, `vpn`, `power-profile`, `do-not-disturb`, `keep-awake`, `keyboard-layout`, `session`, `launcher`, `workspaces`, `windows`, `active-window`, `tray`, `notifications`, `wallpaper`, `theme`, `now-playing`, `visualizer`, `lyrics`, `photo-frame`, `radio`, `calculator`, `converter`, `currency`, `notes`, `todo`, `habits`, `clipboard`, `dictionary`, `translator`, `mail`, `bookmarks`, `screenshot`, `recorder`, `color-picker`, `qr-code`, `emoji`, `password`, `file-search`, `keybinds`, `github`, `pull-requests`, `contributions`, `ci`, `containers`, `services`, `ssh`, `ping`, `ai-chat`, `ai-usage`, `home-assistant`, `phone`, `device-batteries`, `printer`, `printer-3d`, `pet`, `quote`, `fact`, `dice`, `coin`, `magic-ball`, `game-2048`, `minesweeper`, `tic-tac-toe`, `memory-game`, `lights-out` |
+| Entries | Bar widget: `gallery-button`; panels: `gallery`, `prompt`; desktop widgets: `clock`, `analog-clock`, `world-clock`, `calendar`, `agenda`, `countdown`, `timer`, `stopwatch`, `alarm`, `pomodoro`, `progress`, `weather`, `sun`, `moon`, `air-quality`, `news`, `stocks`, `crypto`, `sports`, `packages`, `transit`, `commute`, `system`, `cpu`, `memory`, `gpu`, `temperatures`, `fans`, `disk`, `network-speed`, `battery`, `uptime`, `processes`, `updates`, `quick-settings`, `volume`, `audio-devices`, `privacy`, `brightness`, `night-light`, `wifi`, `bluetooth`, `vpn`, `power-profile`, `do-not-disturb`, `keep-awake`, `keyboard-layout`, `session`, `launcher`, `workspaces`, `windows`, `window-map`, `active-window`, `tray`, `notifications`, `wallpaper`, `theme`, `now-playing`, `visualizer`, `lyrics`, `photo-frame`, `radio`, `calculator`, `converter`, `currency`, `notes`, `todo`, `habits`, `clipboard`, `dictionary`, `translator`, `mail`, `bookmarks`, `screenshot`, `recorder`, `color-picker`, `qr-code`, `emoji`, `password`, `file-search`, `keybinds`, `github`, `pull-requests`, `contributions`, `ci`, `containers`, `services`, `ssh`, `ping`, `ai-chat`, `ai-usage`, `home-assistant`, `phone`, `device-batteries`, `printer`, `printer-3d`, `pet`, `quote`, `fact`, `dice`, `coin`, `magic-ball`, `game-2048`, `minesweeper`, `tic-tac-toe`, `memory-game`, `lights-out` |
 
 ## Requirements
 
@@ -32,7 +32,7 @@ so when its program is missing.
 | `lspci` | GPU (its name) |
 | `systemctl`, `journalctl` | Services |
 | `checkupdates`, `paru`, `yay`, `dnf`, `apt`, `zypper`, `flatpak`, `sudo` | Updates, whichever you have |
-| `umbriel`, `niri`, `hyprctl` | Workspaces, Windows, Active Window, Keybinds, for the compositor you run |
+| `umbriel`, `niri`, `hyprctl` | Workspaces, Windows, Window Map, Active Window, Keybinds, for the compositor you run |
 | `mpv`, `pkill` | Radio, Dictionary (recordings) |
 | `gpu-screen-recorder`, `wf-recorder`, `wl-screenrec` | Recorder, whichever you have |
 | `fd`, `fdfind`, `find` | File Search, whichever you have |
@@ -94,7 +94,7 @@ noctalia msg plugins enable jgarza/ultimate-widgets
 
 ## Sizes
 
-Clock, Calendar, Weather, System Overview, Now Playing, Photo Frame, Calculator and To-do have a few fixed sizes on one grid, with 16 px between cells, so they line up. Each size has its own layout: a
+Clock, Calendar, Weather, System Overview, Window Map, Now Playing, Photo Frame, Calculator and To-do have a few fixed sizes on one grid, with 16 px between cells, so they line up. Each size has its own layout: a
 small widget shows the one thing that matters, a bigger one shows more. The other widgets follow their content.
 
 | Size | Cells | Pixels |
@@ -187,6 +187,7 @@ the exact pixels.
 | Apps | `launcher` | Icons for your favorite apps. |  |  |
 | Workspaces | `workspaces` | Workspaces with the apps on them; click to switch. |  | Umbriel, niri or Hyprland |
 | Windows | `windows` | Open windows; click to focus. |  | Umbriel, niri or Hyprland |
+| Window Map | `window-map` | Minimap of every workspace with its windows to scale; click to focus. | M L XL Free | Umbriel, niri or Hyprland |
 | Active Window | `active-window` | The window you are working in. |  | Umbriel, niri or Hyprland |
 | Tray | `tray` | Apps running in the background. |  |  |
 | Notifications | `notifications` | Recent notifications. Kept in memory only. |  |  |
@@ -330,6 +331,7 @@ Every widget has `accent`, the color used for highlights (default `primary`). Wi
 | Apps | `apps` | none | Apps. Desktop entry names, such as firefox. Empty uses the apps pinned to the dock. |
 | Apps | `columns` | `4` | Columns |
 | Windows | `count` | `10` | Windows to show |
+| Window Map | `size` | `large` | Medium, Large, Extra large, Free |
 | Notifications | `count` | `5` | Notifications to show |
 | Wallpaper | `output` | empty | Screen. Connector such as DP-1. Empty follows the focused screen. |
 | Now Playing | `size` | `medium` | Small, Medium, Large |
@@ -417,7 +419,8 @@ is deleted before connecting. Mail is opened read-only. Ask AI runs the command 
 **Actions.** Processes can end a process after a second click. Services can restart a unit. Updates opens a terminal with
 your package manager's update command, which asks for your password itself. Session can log out, restart or shut down.
 
-**Compositors.** Workspaces and Windows support Umbriel, Niri and Hyprland, and were tested on Umbriel.
+**Compositors.** Workspaces, Windows and Window Map support Umbriel, Niri and Hyprland, and were tested on Umbriel.
+Niri does not report how far a workspace is scrolled, so Window Map leaves out the outline of the screen there.
 
 ## Development
 

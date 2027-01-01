@@ -743,6 +743,22 @@
         "label": "Windows to show"
       }
     },
+    "window-map": {
+      "size": {
+        "label": "Size",
+        "description": "Free grows with the list.",
+        "o": {
+          "medium": "Medium",
+          "large": "Large",
+          "xlarge": "Extra large",
+          "free": "Free"
+        }
+      },
+      "accent": {
+        "label": "Accent color",
+        "description": "Main color. The default follows the theme."
+      }
+    },
     "active-window": {
       "accent": {
         "label": "Accent color",

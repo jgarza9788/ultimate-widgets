@@ -139,7 +139,8 @@ is deleted before connecting. Mail is opened read-only. Ask AI runs the command 
 **Actions.** Processes can end a process after a second click. Services can restart a unit. Updates opens a terminal with
 your package manager's update command, which asks for your password itself. Session can log out, restart or shut down.
 
-**Compositors.** Workspaces and Windows support Umbriel, Niri and Hyprland, and were tested on Umbriel.
+**Compositors.** Workspaces, Windows and Window Map support Umbriel, Niri and Hyprland, and were tested on Umbriel.
+Niri does not report how far a workspace is scrolled, so Window Map leaves out the outline of the screen there.
 
 ## Development
 

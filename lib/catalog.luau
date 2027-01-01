@@ -66,6 +66,7 @@ return {
         { id = "launcher", name = "Apps", cat = "desktop", glyph = "rocket", desc = "Icons for your favorite apps." },
         { id = "workspaces", name = "Workspaces", cat = "desktop", glyph = "layout-grid", desc = "Workspaces with the apps on them; click to switch." },
         { id = "windows", name = "Windows", cat = "desktop", glyph = "app-window", desc = "Open windows; click to focus." },
+        { id = "window-map", name = "Window Map", cat = "desktop", glyph = "map-2", desc = "Minimap of every workspace with its windows to scale; click to focus.", sizes = { "medium", "large", "xlarge", "free" } },
         { id = "active-window", name = "Active Window", cat = "desktop", glyph = "focus-2", desc = "The window you are working in." },
         { id = "tray", name = "Tray", cat = "desktop", glyph = "apps", desc = "Apps running in the background." },
         { id = "notifications", name = "Notifications", cat = "desktop", glyph = "bell", desc = "Recent notifications. Kept in memory only." },

@@ -1,6 +1,6 @@
 """The list of widgets and their settings. tools/build.py turns this into the manifest."""
 META = {
-    "id": "jgarza/ultimate-widgets", "name": "Ultimate Widgets", "version": "1.3.0", "plugin_api": 55,
+    "id": "jgarza/ultimate-widgets", "name": "Ultimate Widgets", "version": "1.4.0", "plugin_api": 55,
     "author": "jgarza", "license": "MIT", "icon": "layout-dashboard",
     "description": "A big set of desktop widgets in one style, with a searchable gallery to add them.",
     "dependencies": [], "tags": ["desktop", "bar", "panel", "clock", "system", "productivity", "media", "fun"],
@@ -20,7 +20,7 @@ PROGRAMS = [
     (["lspci"], "GPU (its name)"),
     (["systemctl", "journalctl"], "Services"),
     (["checkupdates", "paru", "yay", "dnf", "apt", "zypper", "flatpak", "sudo"], "Updates, whichever you have"),
-    (["umbriel", "niri", "hyprctl"], "Workspaces, Windows, Active Window, Keybinds, for the compositor you run"),
+    (["umbriel", "niri", "hyprctl"], "Workspaces, Windows, Window Map, Active Window, Keybinds, for the compositor you run"),
     (["mpv", "pkill"], "Radio, Dictionary (recordings)"),
     (["gpu-screen-recorder", "wf-recorder", "wl-screenrec"], "Recorder, whichever you have"),
     (["fd", "fdfind", "find"], "File Search, whichever you have"),
@@ -130,6 +130,7 @@ WIDGETS = [
     w("launcher", "Apps", "desktop", "rocket", "Icons for your favorite apps.", [l("apps", "Apps", [], "Desktop entry names, such as firefox. Empty uses the apps pinned to the dock."), i("columns", "Columns", 4, 1, 12)]),
     w("workspaces", "Workspaces", "desktop", "layout-grid", "Workspaces with the apps on them; click to switch.", needs="Umbriel, niri or Hyprland"),
     w("windows", "Windows", "desktop", "app-window", "Open windows; click to focus.", [i("count", "Windows to show", 10, 1, 30)], "Umbriel, niri or Hyprland"),
+    w("window-map", "Window Map", "desktop", "map-2", "Minimap of every workspace with its windows to scale; click to focus.", needs="Umbriel, niri or Hyprland", sizes="medium large* xlarge free"),
     w("active-window", "Active Window", "desktop", "focus-2", "The window you are working in.", needs="Umbriel, niri or Hyprland"),
     w("tray", "Tray", "desktop", "apps", "Apps running in the background."),
     w("notifications", "Notifications", "desktop", "bell", "Recent notifications. Kept in memory only.", [i("count", "Notifications to show", 5, 1, 12)]),
